@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hotel Safari — Management Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f1724;
+      --panel: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      --accent1: #34d399; /* emerald */
+      --accent2: #60a5fa; /* blue */
+      --muted: rgba(255,255,255,0.6);
+      --glass: rgba(255,255,255,0.03);
+      --card-shadow: 0 6px 18px rgba(2,6,23,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto; background: linear-gradient(135deg,#021627 0%, #08233a 100%); color:#e6eef8}
+    .app{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:28px}
+    /* sidebar */
+    .sidebar{background:var(--glass);backdrop-filter:blur(6px);border-radius:14px;padding:18px;box-shadow:var(--card-shadow);height:calc(100vh - 56px);overflow:auto}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{height:48px;width:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;font-weight:800}
+    .brand h1{font-size:16px;margin:0}
+    nav a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:6px}
+    nav a.active, nav a:hover{background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));color:#fff}
+    .small{font-size:12px;color:var(--muted)}
+    /* main */
+    .main{display:flex;flex-direction:column;gap:18px}
+    .top{display:flex;justify-content:space-between;align-items:center}
+    .search{display:flex;gap:12px;align-items:center;background:var(--panel);padding:10px;border-radius:12px;min-width:360px}
+    .search input{background:transparent;border:0;outline:none;color:inherit;font-size:14px}
+    .user{display:flex;gap:12px;align-items:center}
+    .avatar{height:42px;width:42px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:700}
+    /* stats */
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .card{background:var(--panel);padding:16px;border-radius:12px;box-shadow:var(--card-shadow)}
+    .card h3{margin:0;font-size:13px;color:var(--muted)}
+    .card .big{font-size:20px;font-weight:700;margin-top:8px}
+    /* bookings table */
+    .panel{display:flex;gap:16px}
+    .left{flex:1}
+    .right{width:420px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:12px;text-align:left;font-size:13px}
+    thead th{color:var(--muted);font-weight:600;font-size:12px}
+    tbody tr{background:transparent;border-radius:8px}
+    tbody tr:hover{background:rgba(255,255,255,0.02)}
+    .status{padding:6px 10px;border-radius:999px;font-weight:600;font-size:12px}
+    .status.booked{background:rgba(96,165,250,0.12);color:var(--accent2)}
+    .status.checked{background:rgba(52,211,153,0.12);color:var(--accent1)}
+
+    /* small responsive */
+    @media (max-width:980px){.app{grid-template-columns:1fr;padding:14px}.sidebar{display:none;height:auto}.grid{grid-template-columns:repeat(2,1fr)}.right{width:100%}}
+    @media (max-width:600px){.grid{grid-template-columns:1fr}}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all .18s}
+    .modal.show{opacity:1;pointer-events:auto}
+    .modal .box{width:520px;background:#061226;padding:18px;border-radius:12px}
+    .row{display:flex;gap:12px}
+    .form-control{display:flex;flex-direction:column;margin-bottom:10px}
+    .form-control label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .form-control input, .form-control select{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px;border-radius:8px;color:inherit}
+    .btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#022}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">HS</div>
+        <div>
+          <h1>Hotel Safari</h1>
+          <div class="small">Management Dashboard</div>
+        </div>
+      </div>
+      <nav>
+        <a class="active" href="#">Dashboard</a>
+        <a href="#">Bookings</a>
+        <a href="#">Rooms</a>
+        <a href="#">Guests</a>
+        <a href="#">Reports</a>
+        <a href="#">Settings</a>
+      </nav>
+      <div style="margin-top:18px">
+        <div class="small">Quick actions</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn primary" id="openAdd">New Booking</button>
+          <button class="btn ghost" id="exportBtn">Export</button>
+        </div>
+      </div>
+      <div style="margin-top:22px;color:var(--muted);font-size:13px">© Hotel Safari</div>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.8"><path d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <input id="q" placeholder="Search guest, booking or room...">
+          </div>
+          <div class="small" id="today">Date</div>
+        </div>
+        <div class="user">
+          <div style="text-align:right;margin-right:6px"><div style="font-weight:700">Manager</div><div class="small">Hotel Safari</div></div>
+          <div class="avatar">A</div>
+        </div>
+      </div>
+
+      <section class="grid" id="stats">
+        <div class="card"><h3>Today's Check-ins</h3><div class="big" id="stat1">0</div></div>
+        <div class="card"><h3>Occupied Rooms</h3><div class="big" id="stat2">0 / 40</div></div>
+        <div class="card"><h3>Incoming Bookings</h3><div class="big" id="stat3">0</div></div>
+        <div class="card"><h3>Revenue (today)</h3><div class="big" id="stat4">$0</div></div>
+      </section>
+
+      <div class="panel">
+        <div class="left card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Recent Bookings</h3>
+            <div class="small">Summary of latest reservations</div>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Guest</th><th>Room</th><th>Dates</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody id="bookingsBody">
+              <!-- rows inserted by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="right card">
+          <h3 style="margin-top:0">Room Occupancy</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <div style="flex:1;min-width:120px"><div class="small">Standard</div><div style="font-weight:700">24 / 30</div></div>
+            <div style="flex:1;min-width:120px"><div class="small">Deluxe</div><div style="font-weight:700">10 / 8</div></div>
+            <div style="flex:1;min-width:120px"><div class="small">Suite</div><div style="font-weight:700">6 / 2</div></div>
+          </div>
+
+          <hr style="opacity:.06;margin:12px 0">
+          <h4 style="margin:0">Today's arrivals</h4>
+          <ul id="arrivals" style="margin-top:10px;list-style:none;padding:0"></ul>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <h3>New Booking</h3>
+      <div class="row">
+        <div style="flex:1">
+          <div class="form-control"><label>Guest name</label><input id="gname"></div>
+          <div class="form-control"><label>Room</label><select id="groom"><option>Standard 101</option><option>Deluxe 201</option><option>Suite 301</option></select></div>
+        </div>
+        <div style="width:170px">
+          <div class="form-control"><label>Check-in</label><input type="date" id="cin"></div>
+          <div class="form-control"><label>Check-out</label><input type="date" id="cout"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn ghost" id="closeModal">Cancel</button>
+        <button class="btn primary" id="saveBooking">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // sample data & utilities
+    const bookings = [
+      {guest:'Amina Farah',room:'Standard 101',from:'2025-10-15',to:'2025-10-18',amount:120,status:'booked'},
+      {guest:'John Doe',room:'Deluxe 201',from:'2025-10-14',to:'2025-10-16',amount:220,status:'checked'},
+      {guest:'Sara Ali',room:'Suite 301',from:'2025-10-20',to:'2025-10-22',amount:420,status:'booked'}
+    ];
+
+    const el = id => document.getElementById(id);
+    function formatDate(d){
+      const dt = new Date(d); return dt.toLocaleDateString();
+    }
+
+    function renderBookings(q=''){
+      const body = el('bookingsBody'); body.innerHTML='';
+      const filtered = bookings.filter(b=> (b.guest + b.room).toLowerCase().includes(q.toLowerCase()));
+      filtered.slice(0,8).forEach(b=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.guest}</td>
+          <td>${b.room}</td>
+          <td>${formatDate(b.from)} — ${formatDate(b.to)}</td>
+          <td>$${b.amount}</td>
+          <td><span class="status ${b.status=='checked'?'checked':'booked'}">${b.status}</span></td>
+        `;
+        body.appendChild(tr);
+      })
+    }
+
+    function updateStats(){
+      el('stat1').innerText = bookings.filter(b=> b.from === todayISO()).length;
+      el('stat2').innerText = `${bookings.filter(b=> isOccupied(b)).length} / 40`;
+      el('stat3').innerText = bookings.filter(b=> new Date(b.from) > new Date()).length;
+      el('stat4').innerText = '$' + bookings.reduce((s,b)=> s + b.amount,0);
+
+      const arrivals = el('arrivals'); arrivals.innerHTML='';
+      bookings.filter(b=> b.from === todayISO()).forEach(b=>{
+        const li = document.createElement('li'); li.style.marginBottom='8px'; li.innerHTML = `<strong>${b.guest}</strong> — ${b.room}`;
+        arrivals.appendChild(li);
+      })
+    }
+
+    function todayISO(){
+      const d = new Date(); const y=d.getFullYear(); const m=('0'+(d.getMonth()+1)).slice(-2); const day=('0'+d.getDate()).slice(-2); return `${y}-${m}-${day}`;
+    }
+    function isOccupied(b){
+      const now = new Date(); return new Date(b.from) <= now && new Date(b.to) > now;
+    }
+
+    // initial render
+    el('today').innerText = new Date().toDateString();
+    renderBookings(); updateStats();
+
+    // search
+    el('q').addEventListener('input', e=> renderBookings(e.target.value));
+
+    // modal logic
+    el('openAdd').addEventListener('click', ()=> el('modal').classList.add('show'));
+    el('closeModal').addEventListener('click', ()=> el('modal').classList.remove('show'));
+    el('saveBooking').addEventListener('click', ()=>{
+      const guest = el('gname').value || 'Guest '+(bookings.length+1);
+      const room = el('groom').value; const from = el('cin').value || todayISO(); const to = el('cout').value || todayISO();
+      const amount = Math.floor(Math.random()*300)+80;
+      bookings.unshift({guest,room,from,to,amount,status:'booked'});
+      renderBookings(); updateStats(); el('modal').classList.remove('show');
+      // clear
+      el('gname').value='';
+    });
+
+    // export CSV basic
+    el('exportBtn').addEventListener('click', ()=>{
+      const rows = [['Guest','Room','From','To','Amount','Status'], ...bookings.map(b=>[b.guest,b.room,b.from,b.to,b.amount,b.status])];
+      const csv = rows.map(r=> r.map(c=> '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='bookings.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+  </script>
+</body>
+</html>
